@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenAI & Critical Thinking in Higher Ed | Research Visualization</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #7c3aed;
+            --accent: #06b6d4;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --nano-gradient: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 100%);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Nano Banana Aesthetic: Glassmorphism & Soft Gradients */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+            border-radius: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .nano-gradient-text {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-bg {
+            background: radial-gradient(circle at top right, #dbeafe 0%, transparent 40%),
+                        radial-gradient(circle at bottom left, #f3e8ff 0%, transparent 40%),
+                        #f8fafc;
+        }
+
+        /* Custom Chart Animations */
+        @keyframes growBar {
+            from { width: 0; }
+            to { width: var(--width); }
+        }
+
+        .bar-fill {
+            animation: growBar 1.5s ease-out forwards;
+        }
+
+        /* Pie Chart CSS Implementation */
+        .pie-chart {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #ef4444 0% 16.7%,   /* Code 1: No CT */
+                #f97316 16.7% 50%, /* Code 2: Low CT */
+                #22c55e 50% 100%   /* Code 3: Moderate CT */
+            );
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .pie-chart:hover {
+            transform: scale(1.05);
+        }
+
+        .pie-hole {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        /* Framework Diagram Styles */
+        .framework-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 2rem;
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .framework-quadrant {
+            padding: 1.5rem;
+            border-radius: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+        
+        .framework-quadrant:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.02);
+        }
+
+        .axis-label {
+            position: absolute;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            font-weight: bold;
+        }
+        
+        .axis-top { top: -1.5rem; left: 50%; transform: translateX(-50%); }
+        .axis-bottom { bottom: -1.5rem; left: 50%; transform: translateX(-50%); }
+        .axis-left { left: -1.5rem; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+        .axis-right { right: -1.5rem; top: 50%; transform: translateY(-50%) rotate(90deg); }
+
+        /* Nav Sticky */
+        nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="hero-bg">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="brain-circuit" class="h-8 w-8 text-blue-600"></i>
+                    <span class="font-bold text-xl tracking-tight brand-font">GenAI Research Viz</span>
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm font-medium text-gray-600">
+                    <a href="#abstract" class="hover:text-blue-600 transition">Abstract</a>
+                    <a href="#results" class="hover:text-blue-600 transition">Results</a>
+                    <a href="#interviews" class="hover:text-blue-600 transition">Interviews</a>
+                    <a href="#discussion" class="hover:text-blue-600 transition">Discussion</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                     <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">Educ. Sci. 2025</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
+        <div class="inline-flex items-center space-x-2 bg-white px-4 py-2 rounded-full shadow-sm border border-gray-100 mb-8 animate-fade-in-up">
+            <span class="flex h-2 w-2 relative">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+            </span>
+            <span class="text-sm font-medium text-gray-500">Published: 11 September 2025</span>
+        </div>
+        
+        <h1 class="text-5xl md:text-7xl font-bold mb-6 tracking-tight leading-tight text-gray-900">
+            Exploring the Impact of <br>
+            <span class="nano-gradient-text">Generative AI ChatGPT</span> <br>
+            on Critical Thinking
+        </h1>
+        
+        <p class="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto mb-10 font-light">
+            Passive AI-Directed Use or Human-AI Supported Collaboration?
+        </p>
+
+        <!-- Authors Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-4xl mx-auto text-sm text-gray-500 mb-12">
+            <div class="flex items-center justify-center space-x-2">
+                <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">N</div>
+                <span>Nesma Ragab Nasr</span>
+            </div>
+            <div class="flex items-center justify-center space-x-2">
+                <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold">C</div>
+                <span>Chih-Hsiung Tu</span>
+            </div>
+            <div class="flex items-center justify-center space-x-2">
+                <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-600 font-bold">J</div>
+                <span>Jennifer Werner</span>
+            </div>
+             <div class="flex items-center justify-center space-x-2">
+                <div class="w-8 h-8 rounded-full bg-pink-100 flex items-center justify-center text-pink-600 font-bold">T</div>
+                <span>Tonia Bauer</span>
+            </div>
+            <div class="flex items-center justify-center space-x-2">
+                <div class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold">C</div>
+                <span>Cherng-Jyh Yen</span>
+            </div>
+            <div class="flex items-center justify-center space-x-2">
+                <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">L</div>
+                <span>Laura Sujo-Montes</span>
+            </div>
+        </div>
+
+        <div class="flex justify-center gap-4">
+            <a href="#results" class="bg-blue-600 text-white px-8 py-3 rounded-full font-medium hover:bg-blue-700 transition shadow-lg shadow-blue-500/30 flex items-center">
+                View Results <i data-lucide="arrow-down" class="ml-2 w-4 h-4"></i>
+            </a>
+            <a href="#abstract" class="bg-white text-gray-700 border border-gray-200 px-8 py-3 rounded-full font-medium hover:bg-gray-50 transition">
+                Read Abstract
+            </a>
+        </div>
+    </header>
+
+    <!-- Abstract & Introduction -->
+    <section id="abstract" class="py-16 bg-white relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500"></div>
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-card p-8 md:p-12">
+                <h2 class="text-3xl font-bold mb-6 flex items-center">
+                    <i data-lucide="file-text" class="mr-3 text-purple-600"></i> Abstract Overview
+                </h2>
+                <p class="text-lg text-gray-700 leading-relaxed mb-6">
+                    Generative AI is weaving into the fabric of education. This mixed-methods study investigates how <strong>GenAI ChatGPT affects critical thinking (CT)</strong> across the four cognitive presence phases of the <strong>Practical Inquiry (PI)</strong> model: <strong>Triggering Events, Exploration, Integration, and Resolution</strong>.
+                </p>
+                <div class="grid md:grid-cols-2 gap-8 mt-8">
+                    <div class="bg-blue-50 p-6 rounded-2xl border border-blue-100">
+                        <h3 class="font-bold text-blue-900 mb-2">The Problem</h3>
+                        <p class="text-sm text-blue-800">
+                            Educators fear AI may lead to "metacognitive laziness" and "cognitive offloading," hindering deep reasoning and problem-solving skills.
+                        </p>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-2xl border border-green-100">
+                        <h3 class="font-bold text-green-900 mb-2">The Findings</h3>
+                        <p class="text-sm text-green-800 mb-3">
+                            Students reported that GenAI enhances critical thinking overall (<strong>Mean = 3.50/5</strong>).
+                        </p>
+                        <p class="text-sm text-green-800">
+                            GenAI improved <strong>Triggering Events</strong>, <strong>Exploration</strong>, and <strong>Integration</strong> but stalled at <strong>Resolution</strong>. Two modes emerged: passive AI-directed use (low CT) and collaborative AI-supported interaction (higher CT).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Methodology Visualized -->
+    <section id="methodology" class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="text-purple-600 font-semibold tracking-wider uppercase text-sm">Study Design</span>
+                <h2 class="text-4xl font-bold mt-2 text-gray-900">Methodology</h2>
+                <p class="text-gray-500 mt-2">Mixed-methods approach utilizing the Practical Inquiry (PI) framework.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Step 1 -->
+                <div class="glass-card p-8 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition">
+                        <i data-lucide="users" class="w-24 h-24 text-blue-600"></i>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 mb-6">
+                        <span class="font-bold text-xl">1</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Participants</h3>
+                    <p class="text-gray-600">
+                        <strong>40 Students</strong> from a four-year university in the southwestern United States (College of Education).
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="glass-card p-8 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition">
+                        <i data-lucide="clipboard-list" class="w-24 h-24 text-purple-600"></i>
+                    </div>
+                    <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600 mb-6">
+                        <span class="font-bold text-xl">2</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Data Collection</h3>
+                    <ul class="text-gray-600 text-sm space-y-2">
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 mr-2 text-green-500"></i> Survey (Likert Scale)</li>
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 mr-2 text-green-500"></i> ChatGPT Scripts (6 Students)</li>
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 mr-2 text-green-500"></i> Semi-structured Interviews</li>
+                    </ul>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="glass-card p-8 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition">
+                        <i data-lucide="microscope" class="w-24 h-24 text-teal-600"></i>
+                    </div>
+                    <div class="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center text-teal-600 mb-6">
+                        <span class="font-bold text-xl">3</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Analysis Framework</h3>
+                    <p class="text-gray-600 text-sm">
+                        Based on Garrison et al.'s <strong>Practical Inquiry Cognitive Presence (PICP)</strong> model: Triggering, Exploration, Integration, Resolution.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="text-blue-600 font-semibold tracking-wider uppercase text-sm">Quantitative Findings</span>
+                <h2 class="text-4xl font-bold mt-2 text-gray-900">Survey & Chat Analysis</h2>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12">
+                <!-- Survey Results Bar Chart -->
+                <div class="glass-card p-8">
+                    <h3 class="text-xl font-bold mb-6 flex items-center">
+                        <i data-lucide="bar-chart-2" class="mr-2 text-blue-600"></i>
+                        Survey: Student Perceptions (N=40)
+                    </h3>
+                    <p class="text-sm text-gray-500 mb-6">Students felt ChatGPT helped most with Exploration and Integration, but were less confident about Resolution.</p>
+                    
+                    <div class="space-y-6">
+                        <!-- Bar 1 -->
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <span>Triggering Events</span>
+                                <span class="text-blue-600">3.60 / 5</span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-4 overflow-hidden">
+                                <div class="bg-blue-500 h-4 rounded-full bar-fill relative" style="--width: 72%">
+                                    <div class="absolute inset-0 bg-white opacity-20" style="background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent); background-size: 1rem 1rem;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bar 2 -->
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <span>Exploration</span>
+                                <span class="text-blue-600">3.70 / 5</span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-4 overflow-hidden">
+                                <div class="bg-indigo-500 h-4 rounded-full bar-fill relative" style="--width: 74%">
+                                    <div class="absolute inset-0 bg-white opacity-20" style="background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent); background-size: 1rem 1rem;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bar 3 -->
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <span>Integration</span>
+                                <span class="text-blue-600">3.60 / 5</span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-4 overflow-hidden">
+                                <div class="bg-purple-500 h-4 rounded-full bar-fill relative" style="--width: 72%">
+                                    <div class="absolute inset-0 bg-white opacity-20" style="background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent); background-size: 1rem 1rem;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bar 4 -->
+                        <div>
+                            <div class="flex justify-between text-sm font-medium mb-1">
+                                <span>Resolution</span>
+                                <span class="text-red-500">3.30 / 5</span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-4 overflow-hidden">
+                                <div class="bg-red-400 h-4 rounded-full bar-fill relative" style="--width: 66%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Divider for Overall Mean -->
+                        <div class="border-t border-gray-200 pt-4 mt-2">
+                            <div class="flex justify-between text-base font-bold mb-1">
+                                <span class="text-gray-900">Overall Critical Thinking Enhancement</span>
+                                <span class="text-green-600">3.50 / 5</span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-5 overflow-hidden shadow-inner">
+                                <div class="bg-gradient-to-r from-green-400 to-green-600 h-5 rounded-full bar-fill relative" style="--width: 70%">
+                                     <div class="absolute inset-0 bg-white opacity-20" style="background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent); background-size: 1rem 1rem;"></div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2 italic">
+                                *General Consensus: Students <strong>Agree</strong> that GenAI enhances critical thinking overall.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Qualitative Pie Chart -->
+                <div class="glass-card p-8 flex flex-col items-center justify-center">
+                    <h3 class="text-xl font-bold mb-6 flex items-center w-full">
+                        <i data-lucide="pie-chart" class="mr-2 text-teal-600"></i>
+                        ChatGPT Script Analysis (N=6)
+                    </h3>
+                    
+                    <div class="relative mb-8">
+                        <div class="pie-chart"></div>
+                        <div class="pie-hole">
+                            <span class="text-3xl font-bold text-gray-800">0%</span>
+                            <span class="text-xs text-gray-500 uppercase">Reached<br>Full Cycle</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 w-full text-sm">
+                        <div class="flex items-center">
+                            <span class="w-3 h-3 rounded-full bg-green-500 mr-2"></span>
+                            <span>Moderate CT (50%)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="w-3 h-3 rounded-full bg-orange-500 mr-2"></span>
+                            <span>Low CT (33.3%)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="w-3 h-3 rounded-full bg-red-500 mr-2"></span>
+                            <span>No CT (16.7%)</span>
+                        </div>
+                        <div class="flex items-center opacity-50">
+                            <span class="w-3 h-3 rounded-full bg-gray-300 mr-2"></span>
+                            <span>High CT (0%)</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-4 text-center">
+                        *No students independently completed all 4 phases of the Critical Thinking cycle without structured guidance.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW: Interview Results Section -->
+    <section id="interviews" class="py-16 bg-gradient-to-br from-indigo-50 to-blue-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="text-indigo-600 font-semibold tracking-wider uppercase text-sm">Qualitative Deep Dive</span>
+                <h2 class="text-4xl font-bold mt-2 text-gray-900">Semi-Structured Interview Themes</h2>
+                <p class="text-gray-600 mt-4 max-w-2xl mx-auto">
+                    Insights from two students (Robe & Emily) who successfully used a structured <strong>Guided GenAI Framework</strong> to bridge the "Resolution Gap".
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Theme 1 -->
+                <div class="glass-card p-6 border-l-4 border-indigo-500">
+                    <div class="flex items-center mb-4">
+                        <span class="bg-indigo-100 p-2 rounded-lg text-indigo-600 mr-3"><i data-lucide="compass" class="w-6 h-6"></i></span>
+                        <h4 class="font-bold text-lg">Guided Use Enhances CT</h4>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        Structured prompting sparked curiosity. Students moved from broad questions ("What is dyslexia?") to specific, iterative dialogues, refining their prompts to get deeper answers.
+                    </p>
+                </div>
+
+                <!-- Theme 2 -->
+                <div class="glass-card p-6 border-l-4 border-teal-500">
+                    <div class="flex items-center mb-4">
+                        <span class="bg-teal-100 p-2 rounded-lg text-teal-600 mr-3"><i data-lucide="maximize" class="w-6 h-6"></i></span>
+                        <h4 class="font-bold text-lg">Positive Impact of Framework</h4>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        Using the PI framework shifted their perspective of ChatGPT from a "quick fix" tool to a "thinking partner." It pushed them to organize ideas and ask better questions.
+                    </p>
+                </div>
+
+                <!-- Theme 3 -->
+                <div class="glass-card p-6 border-l-4 border-red-500">
+                    <div class="flex items-center mb-4">
+                        <span class="bg-red-100 p-2 rounded-lg text-red-600 mr-3"><i data-lucide="shield-alert" class="w-6 h-6"></i></span>
+                        <h4 class="font-bold text-lg">CT is Indispensable</h4>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        Students realized effective use requires skepticism. They caught fake citations and "robotic" language, learning that they must bring their own critical thinking to verify AI outputs.
+                    </p>
+                </div>
+
+                <!-- Theme 4 -->
+                <div class="glass-card p-6 border-l-4 border-amber-500">
+                    <div class="flex items-center mb-4">
+                        <span class="bg-amber-100 p-2 rounded-lg text-amber-600 mr-3"><i data-lucide="construction" class="w-6 h-6"></i></span>
+                        <h4 class="font-bold text-lg">ChatGPT as Scaffolding (MKO)</h4>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        AI acted as a "More Knowledgeable Other," helping synthesize notes and brainstorm ideas. It saved time on search but required students to be the final arbiters of truth.
+                    </p>
+                </div>
+
+                <!-- Theme 5 -->
+                <div class="glass-card p-6 border-l-4 border-pink-500 col-span-1 md:col-span-2 lg:col-span-1">
+                    <div class="flex items-center mb-4">
+                        <span class="bg-pink-100 p-2 rounded-lg text-pink-600 mr-3"><i data-lucide="users-2" class="w-6 h-6"></i></span>
+                        <h4 class="font-bold text-lg">Human-AI Partnership</h4>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        The relationship evolved into a collaborative partnership. Students felt the AI "listened" to their needs, allowing them to transform AI content into their own voice.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Discussion / Framework Visual -->
+    <section id="discussion" class="py-20 bg-gray-900 text-white relative overflow-hidden">
+        <!-- Decorative Nano Background -->
+        <div class="absolute top-0 right-0 w-1/2 h-full bg-blue-900 opacity-20 blur-3xl rounded-full transform translate-x-1/2"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <h2 class="text-4xl font-bold mb-8 text-center">Discussion & Framework</h2>
+            <p class="text-gray-400 text-center max-w-3xl mx-auto mb-16">
+                The study reveals that unguided AI use leads to "Passive AI-Directed" behavior. However, applying the <strong>Practical Inquiry Framework</strong> transforms the experience into "Collaborative AI-Supported" learning, bridging the Resolution Gap.
+            </p>
+
+            <!-- Framework Visual Figure -->
+            <div class="mb-20">
+                <div class="text-center mb-8">
+                    <span class="text-xs font-bold text-blue-400 tracking-widest uppercase">Figure 2: Human-in-the-Loop Framework</span>
+                </div>
+                
+                <div class="framework-grid">
+                    <!-- Axis Labels -->
+                    <div class="axis-label axis-top">Deliberation (Applicability)</div>
+                    <div class="axis-label axis-bottom">Action (Practice)</div>
+                    <div class="axis-label axis-left">Perception (Awareness)</div>
+                    <div class="axis-label axis-right">Conception (Ideas)</div>
+
+                    <!-- Q1: Exploration -->
+                    <div class="framework-quadrant border-l-4 border-l-indigo-500">
+                        <h4 class="text-indigo-400 font-bold mb-2">2. Exploration (Engage)</h4>
+                        <ul class="text-xs text-gray-300 space-y-2">
+                            <li>• Review AI response</li>
+                            <li>• Ask follow-up questions</li>
+                            <li>• Request clarifications & examples</li>
+                        </ul>
+                    </div>
+
+                    <!-- Q2: Integration -->
+                    <div class="framework-quadrant border-l-4 border-l-purple-500">
+                        <h4 class="text-purple-400 font-bold mb-2">3. Integration (Evaluate)</h4>
+                        <ul class="text-xs text-gray-300 space-y-2">
+                            <li>• Compare with prior knowledge</li>
+                            <li>• Check accuracy & logic</li>
+                            <li>• Verify citations</li>
+                        </ul>
+                    </div>
+
+                    <!-- Q3: Triggering -->
+                    <div class="framework-quadrant border-l-4 border-l-blue-500">
+                        <h4 class="text-blue-400 font-bold mb-2">1. Triggering (Ask)</h4>
+                        <ul class="text-xs text-gray-300 space-y-2">
+                            <li>• Identify gap in understanding</li>
+                            <li>• Formulate focused question</li>
+                            <li>• Enter prompt to GenAI</li>
+                        </ul>
+                    </div>
+
+                    <!-- Q4: Resolution -->
+                    <div class="framework-quadrant border-l-4 border-l-green-500 bg-green-900/20">
+                        <h4 class="text-green-400 font-bold mb-2">4. Resolution (Reflect)</h4>
+                        <ul class="text-xs text-gray-300 space-y-2">
+                            <li>• Contextualize content</li>
+                            <li>• Decide usage</li>
+                            <li>• Apply to real life solution</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Center Label -->
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-gray-900 border border-gray-600 px-4 py-2 rounded-full font-bold text-sm shadow-xl z-10 whitespace-nowrap">
+                        HUMAN-IN-THE-LOOP
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12 text-sm leading-relaxed text-gray-300">
+                <div>
+                    <h3 class="text-xl font-bold text-white mb-4">Filling the Critical Thinking Gap</h3>
+                    <p class="mb-4">
+                        Survey results indicated a "Resolution Gap"—students hesitated to apply AI findings to real-world contexts. However, the qualitative interviews demonstrated that this gap is not inherent to the technology but to the usage method.
+                    </p>
+                    <p>
+                        When students employed the <strong>Human-in-the-Loop</strong> approach (Figure 2), they successfully navigated all four stages. The framework forced them to stop being passive recipients and become active evaluators, verifying fake citations and refining "robotic" content.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-white mb-4">From "Answer Machine" to Partner</h3>
+                    <p class="mb-4">
+                        The study identifies a shift in role perception. Unstructured use leads to viewing ChatGPT as an "Answer Machine" (Passive Mode). Structured use transforms it into a "Cognitive Partner" (Collaborative Mode).
+                    </p>
+                    <p>
+                        Future education must focus on <strong>GenAI Literacy</strong> that emphasizes this co-participation. Assessment methods should evolve to measure the <em>process</em> of inquiry—how students question and refine AI outputs—rather than just the final output.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-16 text-center max-w-3xl mx-auto border-t border-gray-800 pt-10">
+                <blockquote class="text-2xl font-light italic text-gray-300 mb-6">
+                    "Future directions must orient toward an integration of GenAI in education that positions human and machine intelligence not as a substitution but as co-participation."
+                </blockquote>
+                <p class="text-gray-500">- Nasr et al., 2025</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h4 class="font-bold text-lg mb-4">Citation & Copyright</h4>
+            <p class="text-gray-500 text-sm mb-4 max-w-2xl mx-auto">
+                Nasr, N. R., Tu, C.-H., Werner, J., Bauer, T., Yen, C.-J., & Sujo-Montes, L. (2025). Exploring the Impact of Generative AI ChatGPT on Critical Thinking in Higher Education: Passive AI-Directed Use or Human-AI Supported Collaboration? <em>Education Sciences, 15</em>(9), 1198.
+            </p>
+            <p class="text-gray-400 text-xs">
+                Copyright: © 2025 by the authors. Licensee MDPI, Basel, Switzerland. <br>
+                This article is an open access article distributed under the terms and conditions of the Creative Commons Attribution (CC BY) license.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
